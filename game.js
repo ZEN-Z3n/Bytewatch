@@ -4,7 +4,8 @@ const read=(key,def)=>{try{return localStorage.getItem('bw1.'+key)??def}catch{re
 function save(key,value){try{localStorage.setItem('bw1.'+key,value)}catch{}}
 let hi=read('hi','0')==='1',sound=read('sound','1')==='1',level=Number(read('level','0'))||0;
 if(![0,1,2].includes(level))level=0;
-let page='home',shift=[],results=[],district=0,current,answers,pins,move,hinted,extra,historyLog=[],last,high;
+let page='home',results=[],district=0,current,answers,pins,move,hinted,extra,historyLog=[],last,high;
+const caseCount=NightLab.capacity.toLocaleString('en-IN');
 const levels=['Beginner','Intermediate','Advanced'];
 const zones=['Market','Campus','Exchange','Station','Cloud Park'];
 const say=(en,h)=>hi?h:en;
@@ -31,7 +32,8 @@ function menu(){
  <div class="legend">${say('Choose difficulty','Difficulty chuno')}</div>
  <div class="levels" role="group" aria-label="Difficulty">${levels.map((name,i)=>`<button class="level l${i}" aria-pressed="${level===i}" data-do="level" data-id="${i}">${signal(i)}${name}</button>`).join('')}</div>
  <div class="startrow"><button data-do="start" class="primary">${icon('play',17)}${say('Start shift','Shift shuru karo')}</button><button data-do="help" class="secondary">${icon('book',20)}${say('How to play','Kaise khelein')}</button></div>
- <div class="best">${icon('cup',19)}${say('Best score','Best score')} <strong>${pad(best())}</strong><span>/ 500</span></div>
+ <div class="scores"><div class="best">${icon('cup',18)}Best <strong>${pad(best())}</strong><span>/ 500</span></div>
+ <div class="best seen">${icon('book',17)}${say('Seen','Dekhe')} <strong>${NightLab.progress(level).count.toLocaleString('en-IN')}</strong><span>/ ${caseCount}</span></div></div>
  </div></main>
  <footer><span>${icon('pin',15)}Kolkata, India</span><i></i><span>22:00 IST</span></footer>`
 }
@@ -53,21 +55,14 @@ function hud(){
  return `<div class="hud"><div><div class="legend">${levels[level]}</div><b class="count">${secured()}/5 <em>online</em></b></div>${map()}<div class="points"><div class="legend">Score</div><b class="count">${pad(total())}</b></div></div>`
 }
 function start(){
- const key='last'+level,prev=read(key,''),pair=read('pair'+level,'0')==='1';
- let mask=Math.floor(Math.random()*32);
- // The second shift in each pair uses the alternate cases for all five districts.
- if(prev!==''&&pair)mask=Number(prev)^31;
- else if(prev!==''&&((mask^Number(prev)).toString(2).match(/1/g)||[]).length<2)mask^=21;
- save('pair'+level,pair?0:1);
- shift=zones.map((z,i)=>level*10+2*i+((mask>>i)&1));save(key,mask);
  results=[];historyLog=[];extra=false;high=false;loadCase(0);tone('start');
 }
 function loadCase(i,recovery=false){
- district=i;extra=recovery;current=cases[shift[i]^(extra?1:0)];
+ district=i;extra=recovery;current=NightLab.draw(level,district);
  answers=getOrder();pins=[];move=-1;hinted=false;page='play';render(true);
 }
 function description(){
- return `<div class="caseinfo"><div class="overline">${extra?say('Recovery','Recovery'):say('Case','Case')+' 0'+(district+1)+' / 05'}<i></i>${zones[district]}</div><h1>${txt(current.title)}</h1><p>${txt(current.brief)}</p></div>`
+ return `<div class="caseinfo"><div class="overline">${extra?say('Recovery','Recovery'):say('Case','Case')+' 0'+(district+1)+' / 05'}<i></i>${zones[district]}<span class="casecode">#${current.identity}</span></div><h1>${txt(current.title)}</h1><p>${txt(current.brief)}</p></div>`
 }
 function evidence(it,i,done){
  const hit=pins.includes(i),style=done?it.key?'positive':hit?'negative':'muted':hit?'chosen':'';
@@ -147,7 +142,7 @@ function showModal(type){
  <li>${say('Earn 40 for the exact clues and 60 for the right response. You need both to secure the district. A hint costs 10 points.','Sahi clues ke 40 aur sahi action ke 60 points. District bachane ke liye dono sahi chahiye. Hint ke 10 points katenge.')}</li>
  <li>${say('After five cases, you can retry one offline district with a new case. The better score counts.','5 cases ke baad ek offline district ke liye naya case milega. Achha score count hoga.')}</li></ol>
  <h2>${say('Controls','Controls')}</h2><p>${say('Use a modern phone or computer browser with JavaScript. Tap or click, or use 1–6 for clues, A–C for actions and Enter to confirm.','JavaScript wale modern phone ya computer browser mein tap ya click karo. Keyboard par 1–6 clues, A–C actions aur Enter se confirm karo.')}</p>
- <p class="fine">${say('All cases are fictional. Only preferences, high scores and case selection stay in this browser.','Saare cases fictional hain. Is browser mein sirf settings, best scores aur case selection save hote hain.')}</p>
+ <p class="fine">${say('Each level has '+caseCount+' fictional cases. Seen counts cases opened, including recovery. With site storage enabled, you get new cases until the deck runs out. Preferences, scores and history stay in this browser.','Har level mein '+caseCount+' fictional cases hain. Dekhe mein recovery bhi count hoti hai. Browser storage on ho toh saare cases dekhne ke baad hi repeat honge. Settings, scores aur history isi browser mein rehte hain.')}</p>
  <button class="primary" data-do="close">${say('Got it','Samajh gaya')}</button>`:lang?
  ['English','Hinglish'].map((s,i)=>`<button class="option ${i===+hi?'chosen':''}" data-do="switch" data-id="${i}">${s}${i===+hi?icon('check',15):''}</button>`).join(''):`<p>${say('This shift’s progress will be lost. Your previous best stays saved.','Is shift ki progress chali jaayegi. Purana best score rahega.')}</p><div class="startrow"><button class="primary" data-do="close">${say('Keep playing','Khelte raho')}</button><button class="secondary" data-do="exit">${say('End shift','Shift chhodo')}</button></div>`;
  modal.innerHTML=`<div class="modal-title"><h1 id="modalTitle">${help?say('How to play','Kaise khelein'):lang?say('Language','Bhasha'):say('Leave this shift?','Shift chhodna hai?')}</h1><button class="tool" data-do="close" aria-label="Close">${icon('close',16)}</button></div>${body}`;
