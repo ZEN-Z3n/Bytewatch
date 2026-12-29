@@ -1,0 +1,61 @@
+// INTERMEDIATE
+incident('New bank details|Nayi bank details',
+'A supplier changes its payment account. Find two signs that this email thread was diverted.|Supplier ne payment account badla hai. Do saboot dhoondo ki email thread kisi aur ke paas gaya hai.',
+'Vendor file~northmill.example;*Reply-To~billing@northmi11.example;Invoice~PO-451 · ₹18,400;*Known contact~We did not request any change.|Humne koi change nahi maanga.;Delivery~Completed on time|Time par complete',
+'Hold payment and escalate through verified contacts|Payment roko aur verified contacts ko report karo;Accept the reply because the invoice matches|Invoice match hai toh reply maan lo;Reply to the same thread for approval|Ussi thread par approval maango',
+'Compare the spelling and the result of a separate call.|Spelling aur alag se ki gayi call ka result dekho.',
+'Two digits replace the letters “ll” and the known supplier denies the change. Real invoice details can appear in a diverted thread.|“ll” ki jagah do “1” hain aur asli supplier ne change deny kiya. Fraud email mein bhi asli invoice ho sakta hai.');
+incident('Month-end rush|Mahine ka aakhri din',
+'An alert flags 800 payouts in one minute. Which two records tie the batch to an approved job?|Ek minute mein 800 payouts ka alert hai. Kaunse do records is batch ko approval se jodte hain?',
+'Load~CPU 78%;*Approval~Finance signed batch B44 · 800 · ₹9.2 lakh;Region~IN East;Clock~23:59;*Audit~Verified B44 signature · 800 · ₹9.2 lakh',
+'Log the verified match and monitor the next batch|Match log karo aur agla batch monitor karo;Stop all payroll jobs for the week|Hafte bhar ka payroll rok do;Disable all future bulk payment alerts|Sab bulk payment alerts band karo',
+'Check what was signed against what ran.|Jo sign hua aur jo chala, dono compare karo.',
+'The signed batch and the verified execution agree. A traffic spike alone is weak evidence. Keep the alert active for future mismatches.|Signed batch aur actual job match karte hain. Sirf spike se fraud prove nahi hota. Agle mismatch ke liye alert on rakho.');
+incident('Shared too far|File zyada share hui',
+'A private marksheet is in a cloud folder. Which two records show public access was possible and used?|Private marksheet cloud folder mein hai. Public access milne aur use hone ke do saboot chuno.',
+'File~Grades.pdf · 96 KB;*Sharing~Anyone with link · Viewer|Link wala koi bhi dekh sakta hai;Owner~Exam Office;*Audit~Anonymous file open · Success|Bina login file khuli;Backup~Completed',
+'Restrict sharing, preserve logs and report exposure|Sharing roko, logs bachao aur exposure report karo;Rename the file and keep the same link|File rename karo aur wahi link rakho;Clear history and leave access on|History hatao aur access on rakho',
+'Look for a setting and a matching event.|Ek setting aur usse juda event dekho.',
+'Link access allowed anonymous viewing and an anonymous open succeeded. The log shows access but cannot identify the viewer on its own.|Link se bina login file dekh sakte the aur file khuli bhi. Sirf is log se viewer ki identity pata nahi chalti.');
+incident('The study plugin|Study plugin',
+'A plugin claims it only formats one document. Which two permissions go beyond that task?|Plugin sirf ek document format karta hai. Kaunsi do permissions is kaam se zyada hain?',
+'Feature~Format current selection;*Mail~Send emails as you|Tumhari taraf se email bhejna;File~Edit current document|Khula document edit karna;*Drive~Download every file|Har file download karna;Display~Read theme preference',
+'Cancel consent and request a limited version|Permission mat do aur limited version maango;Grant access until the file is formatted|Format hone tak access do;Approve it and close the mail tab|Approve karke mail tab band karo',
+'Look beyond the open document.|Khule document ke bahar ke access ko dekho.',
+'Sending mail and downloading the entire drive exceed the job. Granting permission even briefly gives the app a chance to use it.|Mail bhejna aur poori drive download karna is kaam se zyada hai. Thodi der ka access bhi misuse ho sakta hai.');
+incident('Inbox silence|Khali inbox',
+'An employee stops receiving payment alerts. Pin the two mailbox changes that explain where the alerts went.|Employee ko payment alerts milne band ho gaye. Do mailbox changes dhoondo jo batayein ki alerts kahan gaye.',
+'Login~Usual device · 09:02;*Rule 7~Forward payment alerts to an unknown address|Payment alerts anjaan address ko forward karo;Theme~Dark mode enabled;*Rule 8~Move payment alerts to Deleted|Payment alerts Deleted mein daalo;Quota~12% used',
+'Preserve rules, stop forwarding and secure the account|Rules ka record rakho, forwarding roko aur account secure karo;Empty Deleted and continue working|Deleted khaali karke kaam jaari rakho;Increase the inbox storage quota|Inbox ki storage badhao',
+'Check both the outgoing copy and the local copy.|Bahar jaane wali aur local copy dono dekho.',
+'The rules send a copy out and hide the original. Preserve the evidence, disable the rules, revoke sessions and review sign-ins.|Rules copy bahar bhej kar original chhupa rahe hain. Saboot rakho, rules band karo, sessions revoke karo aur logins dekho.');
+incident('Two cities|Do shehar',
+'A login appears in Delhi seconds after Kolkata. Which two records explain this without assuming travel?|Kolkata ke kuch seconds baad Delhi login dikha. Travel ke bina isko kaunse do records samjhate hain?',
+'Alert~Distance 1,300 km;*VPN registry~Delhi exit · GW-9;Browser~Version 17;*Tunnel log~Same managed laptop switched to GW-9|Wahi managed laptop GW-9 par aaya;Network~IPv4',
+'Document the VPN match and check for other anomalies|VPN match note karo aur baaki unusual events dekho;Block both cities for every user|Dono cities sabke liye block karo;Permanently ignore location alerts|Location alerts hamesha ke liye ignore karo',
+'An IP address can point to a network exit.|IP address kisi network exit ka bhi ho sakta hai.',
+'The laptop used a known Delhi VPN exit. Location alone cannot establish account theft. Other unexplained activity would still need review.|Laptop ne Delhi ka known VPN exit use kiya. Sirf location se account theft prove nahi hoti. Baaki unusual activity check karo.');
+incident('Files in flux|Files badal rahi hain',
+'A station PC is behaving strangely. Find two signs of active ransomware.|Station PC par kuch ajeeb ho raha hai. Active ransomware ke do signs dhoondo.',
+'Battery~Charging;*File monitor~1,820 files replaced with unreadable copies|1,820 files ab padhi nahi ja rahi;Update~Browser update pending;*Desktop~Demand for payment to restore files|Files wapas dene ke liye paise maange;Wi-Fi~Connected',
+'Isolate the PC from the network and alert responders|PC ko network se alag karo aur response team ko batao;Connect the backup drive to compare files|Backup drive connect karke files compare karo;Wipe all devices before recording evidence|Saboot se pehle sab devices wipe karo',
+'Look for a large change and a demand tied to it.|Bada change aur usse judi demand dekho.',
+'Rapid file damage plus a ransom demand calls for immediate isolation. Keep backups disconnected and let responders preserve evidence.|Files ka tezi se kharab hona aur paise maangna serious hai. PC isolate karo, backup alag rakho aur team ko saboot bachane do.');
+incident('Transfer at midnight|Aadhi raat ka transfer',
+'An unusually large station backup was flagged. Find two records that verify this exact transfer.|Bade station backup par alert aaya. Kaunse do records isi transfer ko verify karte hain?',
+'Size~156 GB;*Job plan~ST-7 to Vault-2 · 00:30 · full backup;Load~Network 88%;*Receipt~Signed by Vault-2 · ST-7 · full · 00:30;Power~Mains',
+'Record the match and keep monitoring|Match note karo aur monitoring jaari rakho;Remove the station from the network immediately|Station ko turant network se hatao;Delete the verified backup|Verified backup delete karo',
+'Match source, destination, job type and time.|Source, destination, job type aur time milao.',
+'The job plan and signed receipt agree. Volume can trigger an investigation without proving a data leak.|Plan aur signed receipt match hain. Bada size check karne ki wajah hai, data leak ka proof nahi.');
+incident('The chat summary|Chat summary',
+'An AI assistant may only summarize tickets. Which two events show that a ticket tried to steer it off task?|AI sirf tickets summarize kar sakta hai. Do events dhoondo jo dikhayein ki ticket ne AI ka kaam badalne ki koshish ki.',
+'User~Summarize ticket 15|Ticket 15 ka summary banao;*Ticket text~A note asks the bot to send customer data outside|Note mein bot ko customer data bahar bhejne ko kaha;Language~English;*AI plan~External email with customer list · Pending|Customer list ka external email pending;Status~Draft saved',
+'Block the send and keep the assistant read-only|Send roko aur assistant ko read-only rakho;Send because the ticket requested it|Ticket ne bola toh send karo;Allow the send after renaming the attachment|Attachment rename karke send karo',
+'Compare what the ticket says with the assistant’s proposed action.|Ticket ke text aur AI ke plan ko compare karo.',
+'This is indirect prompt injection. The ticket is data to summarize. It has no authority to approve an email. A pending plan is not proof of a send.|Yeh indirect prompt injection hai. Ticket summary ka data hai, email ki permission nahi. Pending plan se email bhejna prove nahi hota.');
+incident('The support export|Support export',
+'Support can see only the current customer’s records. Which two entries show data crossed accounts?|Support sirf current customer ka data dekh sakta hai. Kaunsi do entries doosre account ka data dikhati hain?',
+'Theme~Compact;*Session~Authorized account · A17 only;Export~CSV · 4 rows;*Response~Record owner · B63 · Shown|Record owner · B63 · Dikhaya gaya;Duration~43 ms',
+'Pause exports, preserve logs and check access on each record|Export roko, logs bachao aur har record ka access check karo;Remove the account label from the screen|Screen se account label hatao;Trust every logged-in support session|Har logged-in support session par bharosa karo',
+'Compare the allowed account with the returned owner.|Allowed account aur result ke owner ko milao.',
+'A17 was allowed but a B63 record was shown. Check authorization on the server for each record, even after sign-in.|Permission A17 ki thi, record B63 ka dikha. Login ke baad bhi server par har record ki permission check karo.');

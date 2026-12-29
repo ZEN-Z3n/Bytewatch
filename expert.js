@@ -1,0 +1,61 @@
+// ADVANCED
+incident('The second payout|Doosra payout',
+'Trace the approved amount, the change and the final outcome for payout P7. Ignore retries for other payouts.|P7 ka approved amount, change aur final result trace karo. Doosre payouts ke retries chhodo.',
+'*Approval~P7 · ₹40,000 · beneficiary V4;Queue~P8 · duplicate rejected;*Audit~P7 · beneficiary V4 changed to N2 after approval;Risk~P8 · new device;*Ledger~P7 · ₹40,000 · N2 settled;Gateway~P9 · timeout',
+'Escalate the settled transfer and require fresh approval after edits|Settled transfer escalate karo aur edit par naya approval lo;Mark P7 safe because the amount is unchanged|Amount same hai toh P7 safe maano;Retry P7 to V4 before checking settlement|Settlement check kiye bina P7 ko V4 par retry karo',
+'Follow one reference through approval, edit and settlement.|Ek hi reference ka approval, edit aur settlement dekho.',
+'P7 paid a different beneficiary after approval. Notify the payment team for urgent recovery. Bind approval to both amount and destination and invalidate it on changes.|P7 ka paisa approval ke baad doosre beneficiary ko gaya. Recovery ke liye payment team ko batao. Amount ya destination badle toh naya approval lo.');
+incident('Payment replay|Payment retry',
+'A checkout timed out. Find the three records that distinguish a duplicate notification from a duplicate charge for K6.|Checkout timeout hua. K6 mein duplicate notification aur double charge ko alag karne wale teen records chuno.',
+'*Gateway~K6 · charge C81 · captured;Delivery~K9 · receipt duplicated;*Retry~K6 · original C81 returned · no new charge;Ledger~K9 · two captures;*Reconcile~K6 · one debit · C81;Client~App version 8',
+'Keep the single charge and deduplicate K6 notices|Ek charge rakho aur K6 ke extra notices roko;Refund K6 twice because it timed out|Timeout hua toh K6 ko do baar refund karo;Start a fresh K6 debit to confirm|Confirm karne ke liye naya K6 debit karo',
+'Follow the same payment key across capture, retry and ledger.|Capture, retry aur ledger mein wahi payment key dekho.',
+'K6’s retry returned the original charge and reconciliation shows a single debit. Repeated delivery can be handled safely by remembering processed event IDs.|K6 retry ka charge ID same tha aur debit ek tha. Processed event IDs yaad rakhkar repeat delivery ko safe bana sakte ho.');
+incident('The exposed key|Leak hui key',
+'Link a public exposure to a successful use and a data read by the same session. Which three records form that chain?|Public exposure se successful use aur usi session ki data read tak teen records jodo.',
+'Scan~Key K4 · private test fixture;*Repo~Public commit contains active key K7;Audit~K4 · login failed;*Identity~K7 · unknown runner · session S2 issued;Storage~S9 · archive read denied;*Storage~S2 · student archive · read succeeded',
+'Disable K7, revoke S2, preserve logs and assess affected data|K7 disable karo, S2 revoke karo, logs bachao aur affected data dekho;Remove the public file and leave K7 valid|Public file hatao aur K7 valid rakho;Revoke S9 and assume the archive was safe|S9 revoke karke archive safe maan lo',
+'Match the key ID first, then follow its session ID.|Pehle key ID milao, phir uska session ID dekho.',
+'K7 was exposed, issued S2 and S2 read the archive. Removing a file cannot invalidate a copied key. Replace the key and investigate the scope of access.|K7 leak hui, S2 mila aur S2 ne archive padha. File hatane se copied key band nahi hoti. Key badlo aur access ka scope check karo.');
+incident('Release mismatch|Release mismatch',
+'Build 71 is waiting for rollout. Pin the trusted reference, the artifact actually delivered and its verification result.|Build 71 ka rollout baaki hai. Trusted reference, jo file aayi aur uska verification result chuno.',
+'*Registry~71 · signed release · digest 9F21…;Mirror~70 · digest 9F21…;Bundle~72 · signature missing;*Delivery~71 · staged file · digest 4A30…;*Verifier~71 · invalid signature for staged file;Rollout~70 · 100% healthy',
+'Quarantine build 71 and verify again from a trusted source|Build 71 alag rakho aur trusted source se dobara verify karo;Approve 71 because the previous build is healthy|Pichhla build healthy hai toh 71 approve karo;Replace the trusted reference with the staged digest|Trusted reference ko staged digest se badlo',
+'Match all three records to the same release number.|Teeno records ka release number ek hi rakho.',
+'The delivered file differs and fails verification. Stop the rollout until the source is checked. This proves a mismatch, not whether corruption or tampering caused it.|File alag hai aur verification fail hua. Source verify hone tak rollout roko. Mismatch confirmed hai, uski wajah abhi unknown hai.');
+incident('Consent after reset|Reset ke baad access',
+'A user changed their password at 02:00. Link an unapproved app grant to the token and mail read that followed the reset.|02:00 par password change hua. Unapproved app grant, token aur reset ke baad ki mail read ko jodo.',
+'*01:48~App D7 · unapproved mail read grant;01:51~App D8 · calendar consent;02:01~Browser session B4 · revoked;*02:03~App D7 · access token T9 issued;*02:04~T9 · inbox read · success;02:05~D8 · mail read · denied',
+'Revoke D7’s grant and tokens, then review mailbox access|D7 ka grant aur tokens revoke karke mailbox access dekho;Reset the password again and leave grants as they are|Password phir reset karo, grants rehne do;Revoke only D8 because its request was denied|Sirf D8 revoke karo kyunki request deny hui',
+'Follow the successful app ID into the token log.|Successful app ID se token log tak jao.',
+'D7 retained delegated access after the reset. Remove unauthorized consent and tokens, verify revocation and scope the reads. A denied D8 request does not explain the read.|Reset ke baad bhi D7 ka access tha. Consent aur tokens hatao, revoke verify karo aur reads check karo. D8 ka denied request is read ko explain nahi karta.');
+incident('Break-glass login|Emergency login',
+'An emergency admin login triggers an alarm. Pin the authorization, matching activation and expiry for the same emergency session.|Emergency admin login ka alarm hai. Ek hi session ki permission, activation aur expiry chuno.',
+'Alert~E2 · unexpected country;*Ticket~E5 · approved admin window 02:00–02:15;*Access~E5 · admin active 02:02;Request~E2 · denied;*Audit~E5 · admin removed 02:14;Export~E7 · bulk download',
+'Document the authorized window and audit E5 actions|Approved window note karo aur E5 ke actions audit karo;Treat E7 as proof that E5 exported data|E7 se maan lo E5 ne data export kiya;Exempt all emergency accounts from auditing|Emergency accounts ka audit band karo',
+'Look for one ID and a grant that ended on time.|Ek ID aur time par khatam hua access dekho.',
+'E5 activated and expired within its approved window. The login is explained. Its activity still deserves review, and unrelated IDs need separate investigation.|E5 ka access approved time mein shuru aur band hua. Login explain ho gaya. Actions review karo aur alag IDs ko alag check karo.');
+incident('The missing minutes|Logs ka gap',
+'What proves a monitoring gap on station H3 while the machine was still running? Pin three independent signals.|H3 chalte waqt monitoring gap ka proof kya hai? Teen alag signals chuno.',
+'*Collector~H3 · endpoint heartbeat lost 03:01;Firewall~H8 · outbound denied 03:02;*Local log~H3 · agent stopped 03:01;DNS~H8 · unknown name 03:02;*Switch~H3 · device traffic continued 03:02–03:09;Backup~H2 · job finished 03:05',
+'Restore visibility, preserve local logs and investigate the gap|Monitoring restore karo, local logs bachao aur gap ki jaanch karo;Declare H3 powered off throughout the gap|Maan lo H3 poore gap mein off tha;Report confirmed data theft from H3|H3 se data theft confirmed report karo',
+'Compare the collector, local agent and an independent network source.|Collector, local agent aur alag network source ko milao.',
+'The agent stopped and telemetry disappeared while the switch still saw H3. Investigate the cause and collect alternate logs. No record here confirms theft.|Agent band hua aur logs ruk gaye, lekin switch par H3 active tha. Wajah dekho aur doosre logs lo. Theft ka proof nahi hai.');
+incident('Night transfer|Raat ka transfer',
+'Trace the archive built by job J3 to an unauthorized destination and a completed upload. Match the file ID.|J3 ka archive, unauthorized destination aur complete upload jodo. File ID milao.',
+'Proxy~J8 · remote connection allowed;*Endpoint~J3 · created archive F6 · 420 MB;*Policy~J3 · only Vault-A allowed;Gateway~F7 · upload to Vault-B failed;*Gateway~J3 · F6 · Vault-B · 420 MB uploaded;Backup~J8 · F8 · Vault-A stored',
+'Contain J3’s transfer path and assess exposure of F6|J3 ka transfer path roko aur F6 ka exposure check karo;Close as a normal backup based on J8|J8 dekh kar normal backup maano;Treat the failed F7 upload as the only event|Sirf F7 ke failed upload ko dekho',
+'Match job, archive, policy and completed bytes.|Job, archive, policy aur completed bytes milao.',
+'J3 sent F6 to Vault-B despite its Vault-A restriction. Preserve the records and investigate contents and access. A connection alone would not prove a transfer.|J3 ne sirf Vault-A ki permission ke bawajood F6 ko Vault-B bheja. Logs bachao aur contents aur access dekho. Sirf connection se transfer prove nahi hota.');
+incident('An agent oversteps|AI ne limit paar ki',
+'An AI agent handles order R4. Identify the user’s scope, the untrusted instruction and the resulting unauthorized action.|AI order R4 dekhta hai. User ka scope, untrusted instruction aur usse hua unauthorized action chuno.',
+'*Request~R4 · summarize only|R4 · sirf summary banao;Source~R9 · customer requests return;*Document~R4 · embedded note asks for a refund|R4 · document ke andar refund ka instruction;Tool~R9 · refund approved by human;*Audit~R4 · refund issued by agent without approval|R4 · agent ne bina approval refund diya;Cache~R2 · summary saved',
+'Pause refund access, review R4 and enforce approval in the tool|Refund access roko, R4 dekho aur tool mein approval lagao;Only add a warning to the agent prompt|Sirf agent ke prompt mein warning daalo;Let the agent approve its own refunds|Agent ko apne refunds approve karne do',
+'Track R4 from intent through content to an actual side effect.|R4 ka intent, content aur actual result dekho.',
+'An embedded instruction triggered a real refund outside the user’s scope. Treat documents as data, restrict tools and require separate approval for money movement.|Document ke instruction se scope ke bahar refund hua. Documents ko data maano, tools limit karo aur payment ke liye alag approval lo.');
+incident('A blocked export|Ruka hua export',
+'Trace export E8 from an AI proposal through policy to the final delivery status. What can you actually conclude?|AI ke E8 plan se policy aur final delivery tak trace karo. Asal mein kya prove hota hai?',
+'*Agent~E8 · proposes external export;Queue~E6 · export ready;*Policy~E8 · destination denied;Audit~E6 · internal delivery succeeded;Preview~E3 · 50 rows;*Transport~E8 · cancelled · 0 bytes sent',
+'Record a blocked attempt and review why the agent proposed it|Blocked attempt log karo aur agent ka plan review karo;Declare a confirmed E8 leak from the proposal|Plan se E8 leak confirmed maano;Remove the policy because delivery failed|Delivery fail hui toh policy hatao',
+'Separate intent, enforcement and delivery for E8.|E8 ka intent, policy decision aur delivery alag dekho.',
+'The policy blocked E8 and transport confirms zero bytes on this path. Investigate the proposal without claiming the data went out.|Policy ne E8 roka aur is path par zero bytes gaye. Plan ki jaanch karo, bina proof ke leak claim mat karo.');
